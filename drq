@@ -2,3 +2,140 @@ When a user posts collateral in connection with borrowing or perpetual futures t
 For example, if a user posts USDC as collateral for a loan, is there anything that prevents other users from withdrawing that USDC from the pool? I would imagine that posting USDC versus Fartcoin as collateral would result in different borrowing terms or borrowing capacity. How does Drift account for these differences if the underlying assets are commingled? Is the distinction maintained solely through account-level bookkeeping, or are there restrictions on the disposition of the underlying collateral?
 Although assets are commingled within Drift, is the commingling at the individual token level (i.e., all USDC deposits are pooled together, all SOL deposits are pooled together, etc.) or across all types of assets? If a user deposits SOL and subsequently withdraws USDC, does that require a trade or borrowing transaction, or does the user simply have a claim against the broader pool of assets?
 I also came across Drift’s January 2025 announcement introducing isolated pools, including a JLP/USDC isolated pool (https://www.drift.trade/updates/introducing-isolated-pools). It might be helpful to understand how these isolated pools operated, whether the assets in these pools were segregated from the broader Drift pool, and whether users of these pools had different economic claims than other Drift users.  Or is this not that relevant?
+
+
+
+
+
+I would keep the responses focused on answering counsel's questions directly, without going too deeply into the mechanics of the protocol. I have simplified the language, retained your key findings and placed numbered footnote references immediately after the relevant statements.
+
+# **Drift – Treatment of Collateral and Commingled Assets**
+
+**To:** Jones Day\
+**From:** J.S. Held\
+**Date:** December 24, 2026\
+**Re:** Drift Questions
+
+### **1. When a user posts collateral in connection with borrowing or perpetual futures trading, are those specific assets effectively locked up and unavailable for withdrawal while they are being used as collateral?**
+
+Yes, from the perspective of the depositing user. The collateral needed to satisfy the user's borrowing or trading obligations was unavailable for withdrawal. Drift automatically assessed whether a user had sufficient remaining collateral before permitting a withdrawal.¹
+
+However, this did not mean that the specific cryptocurrency deposited by the user was separately held or locked within the pool. For example, if a user deposited both USDC and SOL as collateral, the user could potentially withdraw their USDC if the remaining SOL was sufficient to support their outstanding obligations.¹ ²
+
+The restriction, therefore, was on the user's ability to withdraw assets rather than on the movement of specific units of cryptocurrency within the pool.
+
+### **2. If a user posts USDC as collateral for a loan, is there anything that prevents other users from withdrawing that USDC from the pool? How does Drift account for differences in collateral types, and is the distinction maintained solely through account-level bookkeeping?**
+
+If User A deposited USDC as collateral, User B could receive USDC from the same pool through their own permitted withdrawal or borrowing transaction. This would not directly reduce User A's recorded USDC balance. Drift did not ordinarily set aside specific units of USDC exclusively for the depositing user.³
+
+Drift accounted for differences between cryptocurrencies by assigning them different collateral weights based on their associated risks. Generally, more stable assets were assigned higher collateral weights, allowing users to borrow or trade against a greater proportion of their value.³
+
+For example, if a user deposited $100 worth of USDC and another deposited $100 worth of Fartcoin, Drift might recognize the full $100 of USDC as eligible collateral but only $40 of Fartcoin. Although both users deposited assets of equal market value, their borrowing and trading capacity would differ. These figures are hypothetical and are intended to illustrate how collateral weighting operated.
+
+These distinctions were not merely bookkeeping. Drift's software automatically enforced collateral requirements and determined whether a user could borrow, trade or withdraw assets. Withdrawals were also dependent on applicable market restrictions and available liquidity.¹ ³
+
+Therefore, although the underlying tokens were available for use by other participants within the same market, individual users were subject to different restrictions based on their deposits and outstanding obligations.
+
+### **3. Although assets are commingled within Drift, is the commingling at the individual token level or across all types of assets? If a user deposits SOL and subsequently withdraws USDC, does that require a trade or borrowing transaction?**
+
+Commingling occurred within individual cryptocurrency markets rather than across a single pool containing all types of cryptocurrency. For example, USDC and SOL were held in separate on-chain vaults. Multiple users depositing USDC into the same market would have their assets pooled together, but Drift would maintain a separate record of each user's balance.⁴ ⁵
+
+Although Drift could combine the value of different cryptocurrencies when determining a user's overall collateral and borrowing capacity, this did not make those cryptocurrencies interchangeable.
+
+A user depositing SOL did not automatically establish a USDC balance. To withdraw USDC, the user would need to exchange assets for USDC, otherwise establish a positive USDC balance, such as through the settlement of trading profits, or borrow USDC against their eligible collateral. The withdrawal itself could create a borrowing obligation.¹ ⁶
+
+It is also worth noting that, despite commingling, the original deposit transaction, depositing account, cryptocurrency type, quantity and destination vault could still be identified through blockchain records. While individual units of cryptocurrency could not ordinarily be distinguished after entering a shared vault, the user's original contribution remained historically traceable.
+
+### **4. How did Drift's isolated pools operate, were their assets segregated from the broader Drift pool, and did users of these pools have different economic claims?**
+
+The isolated pools are particularly relevant because they demonstrate that segregation within Drift extended beyond the type of cryptocurrency deposited.
+
+In Drift's main pool, the value of different eligible cryptocurrencies could be combined to support multiple borrowing and trading positions within a user's account. In an isolated pool, collateral deposited into that pool supported obligations within that pool rather than the user's positions in the main pool. Drift designed these pools to contain ordinary trading losses and liquidation risks within the respective pool.⁷
+
+More importantly, our review of Drift's published source code indicates that the main USDC pool and the JLP/USDC isolated pool maintained separate on-chain vaults, despite holding the same underlying USDC cryptocurrency. Drift also incorporated controls that restricted ordinary transactions between incompatible accounts and pools.⁴ ⁵ ⁸
+
+Consequently, a user depositing USDC into the isolated pool was participating in a different liquidity and risk environment from a user depositing USDC into the main pool. Their borrowing capacity, withdrawal availability and economic exposure were determined by the respective pool.
+
+While assets remained commingled among users participating in the same market within an isolated pool, the isolated pools demonstrate that not all USDC deposited into Drift was necessarily held together or available to all Drift users.
+
+Whether this distinction is relevant to individual plaintiffs would depend on which pools they participated in and where their assets were deposited.
+
+### **Overall observation**
+
+Although Drift commingled assets deposited by multiple users within individual cryptocurrency markets, it did not operate as a single undifferentiated pool of all deposited assets.
+
+Drift maintained separate records of individual users' balances, imposed restrictions based on their collateral and outstanding obligations, and maintained separate on-chain vaults for different cryptocurrencies and, in some instances, for the same cryptocurrency.
+
+These distinctions were not solely accounting measures but were supported by separate on-chain vaults and automatically enforced transaction controls.
+
+*These observations are based on Drift's published documentation and publicly available source code and describe ordinary protocol operation. Further examination of historical smart contract configurations and the relevant plaintiffs' transactions would be necessary to confirm how these mechanisms applied to the specific assets at issue. The observations address technical and economic arrangements rather than legal ownership or entitlement.*
+
+### **Footnotes and supporting references**
+
+**1.** Drift Protocol, [Smart Contract Deposit and Withdrawal Instructions](https://github.com/drift-labs/protocol-v2/blob/master/programs/drift/src/instructions/user.rs?utm_source=chatgpt.com). See the withdrawal margin validation function, `meets_withdraw_margin_requirement_and_increment_fuel_bonus`, and the application of `MarginRequirementType::Initial`. These establish that withdrawals are subject to automated margin checks.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub
+
+
+
+**2.** Drift Protocol, [How to Deposit & Withdraw Funds on Drift](https://www.drift.trade/learn/dex-deposit-withdraw?utm_source=chatgpt.com), particularly the section *Select Collateral*, which explains how different deposited cryptocurrencies contribute toward trading collateral subject to different weightings.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.drift.trade\&sz=32)
+
+Drift Learn
+
+
+
+**3.** Drift Protocol, [Introduction to Borrow/Lend](https://www.drift.trade/learn/introduction-to-borrow-lend?utm_source=chatgpt.com), particularly the section *How Does It Work?*, which explains that deposited assets become part of lending pools and that borrowing capacity varies depending on the type and risk characteristics of the collateral.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.drift.trade\&sz=32)
+
+Drift Learn
+
+
+
+**4.** Drift Protocol, [Spot Market Configuration — Source Code](https://github.com/drift-labs/protocol-v2/blob/master/sdk/src/constants/spotMarkets.ts?utm_source=chatgpt.com). See the `MainnetSpotMarkets` configurations for USDC (Market 0, Pool 0), SOL (Market 1, Pool 0), JLP-1 (Market 33, Pool 1) and USDC-1 (Market 34, Pool 1). The two USDC markets reference the same underlying token mint.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub+1
+
+
+
+**5.** Drift Protocol, [Vault Address Derivation — Source Code](https://github.com/drift-labs/protocol-v2/blob/master/sdk/src/addresses/pda.ts?utm_source=chatgpt.com). See the `getSpotMarketVaultPublicKey` function, which derives separate on-chain vault addresses using the respective market identifiers.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub
+
+
+
+**6.** Drift Protocol, [DriftClient SDK Documentation](https://velocity-exchange.github.io/protocol-v2/sdk/classes/DriftClient.html?utm_source=chatgpt.com#withdraw), particularly the withdrawal function, read together with the protocol's withdrawal and borrowing logic.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://velocity-exchange.github.io\&sz=32)
+
+@drift-labs/sdk+1
+
+
+
+**7.** Drift Protocol, [Introducing Isolated Pools](https://www.drift.trade/updates/introducing-isolated-pools?utm_source=chatgpt.com), January 10, 2025, particularly the sections *Understanding Isolated Pools* and *Isolated vs. Cross-Collateral: A Comparison*. These explain the differences in collateral allocation, risk exposure and liquidation between isolated and main pools.&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://www.drift.trade\&sz=32)
+
+Drift Updates+1
+
+
+
+**8.** Drift Protocol, [Smart Contract User Instructions — Source Code](https://github.com/drift-labs/protocol-v2/blob/master/programs/drift/src/instructions/user.rs?utm_source=chatgpt.com). See the validation requiring the user's pool identifier to match the applicable spot market's pool identifier (`user.pool_id == spot_market.pool_id`).&#x20;
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub
+
+
+
+**My recommendation:** I would send the responses in this format. I deliberately removed the more complicated perpetual futures calculations and replaced them with a simple $100 collateral example. It communicates the same principle without introducing historical pricing or margin assumptions that opposing counsel could challenge.
+
+For litigation purposes, the next step would be to preserve the cited source code using historical commit-specific references and independently verify the relevant vault addresses and transactions. The current references establish the documented architecture but are not, by themselves, proof of the precise historical configuration.
